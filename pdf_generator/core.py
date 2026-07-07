@@ -435,7 +435,7 @@ class PDFGenerator:
                 return page_data
         return None
 
-    def get_paper_size(self, paper_size_id, dpi=300):
+    def get_paper_size(self, paper_size_id, dpi=300, orientation = 0):
         # Mapeamento completo de paperSizeId para tamanhos em mm
         mm_sizes = {
             # Tamanhos padrão
@@ -469,6 +469,8 @@ class PDFGenerator:
         if paper_size_id not in mm_sizes:
             raise ValueError(f"Tamanho de papel não permitido: {paper_size_id}. Tamanhos aceitos: {list(mm_sizes.keys())}")
         size_mm = mm_sizes[paper_size_id]
+        if orientation == 1:
+            size_mm = (size_mm[1], size_mm[0])
         # 1 polegada = 25.4 mm
         width_pt = size_mm[0] / 25.4 * dpi
         height_pt = size_mm[1] / 25.4 * dpi
@@ -555,7 +557,8 @@ class PDFGenerator:
                     page_data = self.pages_data[page_id]
                     edited_paper = page_data.get('editedPaperSize', {})
                     paper_size_id = edited_paper.get('paperSizeId', 'A4')
-                    page_size = self.get_paper_size(paper_size_id, dpi)
+                    orientation = edited_paper.get('orientation', 0)
+                    page_size = self.get_paper_size(paper_size_id, dpi, orientation)
                     json_page_size = self.get_json_paper_size(edited_paper)
                     c.setPageSize(page_size)
                     c.setFillColor(white)
